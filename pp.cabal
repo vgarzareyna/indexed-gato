@@ -1,0 +1,88 @@
+cabal-version:   3.14
+name:            pp
+version:         0.1.0.0
+license:         NONE
+author:          vgarzareyna
+maintainer:      vgarzareyna@gmail.com
+build-type:      Simple
+extra-doc-files: CHANGELOG.md
+
+common warnings
+    ghc-options: -Wall
+
+common rio
+    build-depends: rio
+    default-extensions: 
+        , NoImplicitPrelude
+        , BangPatterns
+        , BinaryLiterals
+        , ConstraintKinds
+        , DataKinds
+        , DefaultSignatures
+        , DeriveDataTypeable
+        , DeriveFoldable
+        , DeriveFunctor
+        , DeriveGeneric
+        , DeriveTraversable
+        , DoAndIfThenElse
+        , EmptyDataDecls
+        , ExistentialQuantification
+        , FlexibleContexts
+        , FlexibleInstances
+        , FunctionalDependencies
+        , GADTs
+        , GeneralizedNewtypeDeriving
+        , InstanceSigs
+        , KindSignatures
+        , LambdaCase
+        , MultiParamTypeClasses
+        , MultiWayIf
+        , NamedFieldPuns
+        , NoImplicitPrelude
+        , OverloadedStrings
+        , PartialTypeSignatures
+        , PatternGuards
+        , PolyKinds
+        , RankNTypes
+        , RecordWildCards
+        , ScopedTypeVariables
+        , StandaloneDeriving
+        , TupleSections
+        , TypeFamilies
+        , TypeSynonymInstances
+        , ViewPatterns
+
+library
+    import:           warnings, rio
+    exposed-modules:  MyLib
+    build-depends:    
+        , base ^>=4.20.2.0
+        , network
+    hs-source-dirs:   src
+    default-language: Haskell2010
+
+executable pp
+    import:           warnings, rio
+    main-is:          Main.hs
+    other-modules:
+        , App.Utils
+        , App.TLDict
+        , App.Commands
+        , App.TLCommands
+    build-depends:
+        , base ^>=4.20.2.0
+        , network
+        , pp
+
+    hs-source-dirs:   app
+    default-language: Haskell2010
+
+test-suite pp-test
+    import:           warnings
+    default-language: Haskell2010
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   test
+    main-is:          Main.hs
+    build-depends:
+        base ^>=4.20.2.0,
+        pp
