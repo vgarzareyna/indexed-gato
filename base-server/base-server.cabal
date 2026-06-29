@@ -1,0 +1,25 @@
+cabal-version:   3.8
+name:            base-server
+version:         0.1.0.0
+license:         GPL-2.0-or-later
+license-file:    LICENSE
+author:          vgarzareyna
+maintainer:      vgarzareyna@gmail.com
+build-type:      Simple
+extra-doc-files: CHANGELOG.md
+category:        Network
+synopsis:        Bare socket TCP server 
+description:     A basic TCP server based on the example on `Network.Socket`.
+
+common warnings
+    ghc-options: -Wall
+
+library
+    import:           warnings
+    exposed-modules:  
+        , Server.TCP
+    build-depends:    
+        , base ^>= 4.20.2.0
+        , network ^>= 3.2
+    hs-source-dirs:   src
+    default-language: GHC2021

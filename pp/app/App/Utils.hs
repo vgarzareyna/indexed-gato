@@ -16,8 +16,8 @@ showHA6 = (\(a,b,c,d,e,f,g,h) -> intercalate ":" [show a, show b, show c, show d
 
 showSockAddr :: SockAddr -> String
 showSockAddr = \sa -> case sa of 
-      SockAddrInet  port   ha    -> showString (showHA ha)   $ show port
-      SockAddrInet6 port _ ha6 _ -> showString (showHA6 ha6) $ show port
+      SockAddrInet  port   ha    -> showString (showHA ha)   . showString ":" $ show port
+      SockAddrInet6 port _ ha6 _ -> showString "[" . showString (showHA6 ha6) . showString "]:" $ show port
       SockAddrUnix str        -> str
 
 replaceZ :: Text -> Text -> Text

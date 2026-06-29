@@ -1,0 +1,32 @@
+cabal-version:   3.8
+name:            type-level
+version:         0.1.0.0
+license:         GPL-2.0-or-later
+license-file:    LICENSE
+author:          vgarzareyna
+maintainer:      vgarzareyna@gmail.com
+build-type:      Simple
+extra-doc-files: CHANGELOG.md
+category:        Types
+synopsis:        A reusable library of type-level structures
+description:     A custom implementation of some type-level structures to aid in code creation
+
+common warnings
+    ghc-options: -Wall
+
+library
+    import:           warnings
+    exposed-modules:  
+        , Data.Kind.Dict
+    build-depends:    
+        , base ^>= 4.20.2.0
+        , containers ^>= 0.8
+    default-extensions:
+        , DataKinds 
+        , TypeOperators
+        , TypeApplications
+        , FunctionalDependencies
+        , NoStarIsType
+        , GADTs
+    hs-source-dirs:   src
+    default-language: GHC2021

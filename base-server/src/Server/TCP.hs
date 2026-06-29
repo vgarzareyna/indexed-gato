@@ -1,20 +1,10 @@
-module MyLib  where
+module Server.TCP where
 
-import RIO
 import Network.Socket
 import qualified Control.Exception as E
 import qualified Data.List.NonEmpty as NE
-import Control.Concurrent (forkFinally)
-
-data User where 
-  User :: String -- Connection Id
-       -> String -- Name
-       -> User
-
-data AppState where 
-  AppState :: [User]
-           -> AppState
-
+import Control.Concurrent
+import Control.Monad
 
 data TCPServer where 
   TCPServer 
@@ -23,24 +13,23 @@ data TCPServer where
     -> (Socket -> IO ())
     -> TCPServer
 
-
 runTCPServer :: TCPServer -> IO ()
 runTCPServer (TCPServer mhost port server) = do
-  addr <- resolve mhost port
-  liftIO $ E.bracket (open addr) close $ \s -> do { loop s}
+  addr6 <- resolve mhost port
+  E.bracket (open addr6) close loop
   where
-
-  resolve :: Maybe HostName -> ServiceName -> IO AddrInfo
+  -- resolve: get an address (AddrInfo) based on the given host (if any) and port 
+  --          uses getaddrinfo(3)
+  resolve :: Maybe HostName -> ServiceName -> IO (AddrInfo)
   resolve mhost' port' = let
       hints = defaultHints
-        { addrFlags = [AI_PASSIVE]
-        , addrSocketType = Stream
+        { addrFlags = [AI_PASSIVE] -- suitable for binding a socket that will accept connections
+        , addrSocketType = Stream -- TCP connection
+        , addrFamily = AF_INET6   -- Open IPV6 address
         }
-      in do
-        -- logInfo "Resolving client address"
-        -- logDebug $ displayShow hints
-        liftIO $ NE.head <$> getAddrInfo (Just hints) mhost' (Just port')
+      in NE.head <$> getAddrInfo (Just hints) mhost' (Just port')
 
+  
   open addr = E.bracketOnError (openSocket addr) (close) $ \sock -> do 
     setSocketOption sock ReuseAddr 1
     withFdSocket sock setCloseOnExecIfNeeded

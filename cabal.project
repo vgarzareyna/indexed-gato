@@ -1,0 +1,5 @@
+packages: */
+
+executable-stripping : True
+library-stripping : True
+coverage: True

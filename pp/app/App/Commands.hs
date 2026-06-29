@@ -10,7 +10,7 @@ import qualified RIO.ByteString as S
 import App.Utils
 import App.Types.Command
 import App.Types.TLCommands
-import App.Types.TLDict
+import Data.Kind.Dict
 
 registeredCommands' 
   = register (Proxy @"help" ) ("shows this help dialog",        "help <command>", helpCmd )
@@ -24,18 +24,17 @@ registeredCommands = getDict registeredCommands'
 usageError p = "Usage: " <> (usage $ getValue registeredCommands' p)
 tooManyArguments p = "Too many arguments.\n\n" <> usageError p
 
-
 -- CLOSE
-closeCmd :: [Text] -> IO Text
+closeCmd :: [Text] -> CommandMonad Text
 closeCmd [] = exitSuccess
 closeCmd _  = pure $ tooManyArguments $ (Proxy @"close")
 
 -- ECHO
-echoCmd :: [Text] -> IO Text 
+echoCmd :: [Text] -> CommandMonad Text 
 echoCmd = pure . T.unwords
 
 -- HELP
-helpCmd :: [Text] -> IO Text
+helpCmd :: [Text] -> CommandMonad Text
 helpCmd []  = pure . T.unlines $ 
             [ replaceZ (usage cmd) (T.replicate 30 " ") <> (description cmd) | cmd <- M.elems registeredCommands ]
 helpCmd [a] = let cmd = registeredCommands M.!? (T.unpack a)
@@ -51,8 +50,8 @@ helpCmd [a] = let cmd = registeredCommands M.!? (T.unpack a)
 helpCmd _   = pure $ tooManyArguments (Proxy @"help")
 
 
-parseCmd :: (MonadIO m, MonadFail m) => S.ByteString -> m S.ByteString
-parseCmd = fmap encodeUtf8 . fromEitherIO 
+parseCmd :: S.ByteString -> CommandMonad S.ByteString
+parseCmd = fmap encodeUtf8 . fromEitherM 
          . traverse aux . fmap (map T.unpack . T.words . T.strip) .  T.decodeUtf8'
   where 
   aux (cmd:rest) = case registeredCommands M.!? cmd of 
