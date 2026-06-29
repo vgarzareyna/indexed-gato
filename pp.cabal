@@ -66,9 +66,10 @@ executable pp
     main-is:          Main.hs
     other-modules:
         , App.Utils
-        , App.TLDict
         , App.Commands
-        , App.TLCommands
+        , App.Types.TLDict
+        , App.Types.TLCommands
+        , App.Types.Command
     build-depends:
         , base ^>=4.20.2.0
         , network

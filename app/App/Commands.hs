@@ -1,3 +1,5 @@
+{-# LANGUAGE TypeApplications #-}
+{-# OPTIONS_GHC -Wno-missing-signatures #-}
 module App.Commands where
 
 import RIO
@@ -5,33 +7,34 @@ import qualified RIO.Text as T
 import qualified RIO.Map  as M
 import qualified RIO.ByteString as S
 
-import Data.Maybe
-
 import App.Utils
+import App.Types.Command
+import App.Types.TLCommands
+import App.Types.TLDict
 
-data Command 
-  = Command 
-  { name :: Text 
-  , description :: Text 
-  , usage :: Text
-  , action :: [Text] -> IO Text
-  }
+registeredCommands' 
+  = register (Proxy @"help")  ("shows this help dialog",        "help <command>", helpCmd )
+  . register (Proxy @"echo")  ("outputs back the same message", "echo [message]", echoCmd )
+  . register (Proxy @"close") ("closes the current connection", "close",          closeCmd)
+  $ newRegister
 
+registeredCommands :: Map String Command
+registeredCommands = getDict registeredCommands'
 
 -- TODO: Upgrade to type-level list/dict
-registeredCommands :: M.Map Text Command
-registeredCommands = M.fromList $ 
-  [ ("help" , Command "help"  "shows this help dialog"        "help <command>" helpCmd )
-  , ("echo" , Command "echo"  "outputs back the same message" "echo [message]" echoCmd )
-  , ("close", Command "close" "closes the current connection" "close"          closeCmd)
-  ]
+-- registeredCommands :: M.Map Text Command
+-- registeredCommands = M.fromList $ 
+--   [ ("help" , Command "help"  "shows this help dialog"        "help <command>" helpCmd )
+--   , ("echo" , Command "echo"  "outputs back the same message" "echo [message]" echoCmd )
+--   , ("close", Command "close" "closes the current connection" "close"          closeCmd)
+--   ]
 
 
 -- CLOSE
 closeCmd :: [Text] -> IO Text
 closeCmd [] = exitSuccess
 closeCmd _  = pure $ "Too many arguments.\n\nUsage: " 
-            <> (usage $ fromJust $ registeredCommands M.!? "close")
+            <> (usage $ getValue registeredCommands' (Proxy @"close"))
 
 -- ECHO
 echoCmd :: [Text] -> IO Text 
@@ -41,7 +44,7 @@ echoCmd = pure . T.unwords
 helpCmd :: [Text] -> IO Text
 helpCmd []  = pure . T.unlines $ 
             [ replaceZ (usage cmd) (T.replicate 30 " ") <> (description cmd) | cmd <- M.elems registeredCommands ]
-helpCmd [a] = let cmd = registeredCommands M.!? a
+helpCmd [a] = let cmd = registeredCommands M.!? (T.unpack a)
               in case cmd of 
                 Nothing  -> ("Command not found.\n\n" <>) <$> helpCmd []
                 Just cmd' -> pure . T.unlines 
@@ -52,13 +55,14 @@ helpCmd [a] = let cmd = registeredCommands M.!? a
                              , "Usage: " <> usage cmd'
                              ]
 helpCmd _   = pure $ "Too many arguments.\n\nUsage: " 
-            <> (usage . fromJust $ registeredCommands M.!? "help")
+            <> (usage $ getValue registeredCommands' (Proxy @"help"))
 
-parseCmd :: (MonadIO m, MonadFail m) => S.ByteString -> m ( S.ByteString)
+
+parseCmd :: (MonadIO m, MonadFail m) => S.ByteString -> m S.ByteString
 parseCmd = fmap encodeUtf8 . fromEitherIO 
-         . traverse aux . fmap (T.words . T.strip) .  T.decodeUtf8'
+         . traverse aux . fmap (map T.unpack . T.words . T.strip) .  T.decodeUtf8'
   where 
   aux (cmd:rest) = case registeredCommands M.!? cmd of 
-    Just cmd' -> action cmd' rest
+    Just cmd' -> action cmd' (map T.pack rest)
     Nothing   -> aux []
   aux _ = pure "Unrecognized command. Try `help`."
