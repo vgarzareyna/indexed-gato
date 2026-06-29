@@ -3,13 +3,13 @@
 
 {-# OPTIONS_GHC -Wno-missing-signatures #-}
 
-module App.Types.TLCommands where
+module Data.App.TL.TLCommands where
 
 import RIO
 import qualified RIO.Text as T
 
 import Data.Kind.Dict
-import App.Types.Command
+import Data.App.Command
 import GHC.TypeLits
 
 

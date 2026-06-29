@@ -5,11 +5,10 @@ module App.Commands where
 import RIO
 import qualified RIO.Text as T
 import qualified RIO.Map  as M
-import qualified RIO.ByteString as S
 
 import App.Utils
-import App.Types.Command
-import App.Types.TLCommands
+import Data.App.Command 
+import Data.App.TL.TLCommands
 import Data.Kind.Dict
 
 registeredCommands' 
@@ -50,11 +49,3 @@ helpCmd [a] = let cmd = registeredCommands M.!? (T.unpack a)
 helpCmd _   = pure $ tooManyArguments (Proxy @"help")
 
 
-parseCmd :: S.ByteString -> CommandMonad S.ByteString
-parseCmd = fmap encodeUtf8 . fromEitherM 
-         . traverse aux . fmap (map T.unpack . T.words . T.strip) .  T.decodeUtf8'
-  where 
-  aux (cmd:rest) = case registeredCommands M.!? cmd of 
-    Just cmd' -> action cmd' (map T.pack rest)
-    Nothing   -> aux []
-  aux _ = pure "Unrecognized command. Try `help`."

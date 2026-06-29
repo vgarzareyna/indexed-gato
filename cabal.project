@@ -1,5 +1,16 @@
 packages: */
 
-executable-stripping : True
-library-stripping : True
+-- executable-stripping : True
+-- library-stripping : True
+-- optimization: 2
 coverage: True
+
+package pp
+    ghc-options: -Wall -Wextra -Werror
+
+package type-level
+    ghc-options: -Wall -Wextra -Werror
+
+package base-server
+    ghc-options: -Wall -Wextra -Werror
+

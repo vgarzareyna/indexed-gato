@@ -4,6 +4,8 @@ module Main where
 
 import RIO
 import qualified RIO.ByteString as S
+import qualified RIO.Text as T
+import qualified RIO.Map as M
 
 import Network.Socket
 import Network.Socket.ByteString (recv, sendAll)
@@ -13,7 +15,16 @@ import Server.TCP
 import App.Utils
 import App.Commands
 import RIO.State
-import App.Types.Command
+import Data.App.Command
+
+parseCmd :: S.ByteString -> CommandMonad S.ByteString
+parseCmd = fmap encodeUtf8 . fromEitherM 
+         . traverse aux . fmap (map T.unpack . T.words . T.strip) .  T.decodeUtf8'
+  where 
+  aux (cmd:rest) = case registeredCommands M.!? cmd of 
+    Just cmd' -> action cmd' (map T.pack rest)
+    Nothing   -> aux []
+  aux _ = pure "Unrecognized command. Try `help`."
 
 server :: TCPServer
 server = TCPServer Nothing "2323" (\s -> do 

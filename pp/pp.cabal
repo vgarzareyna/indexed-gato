@@ -12,7 +12,7 @@ synopsis:        A toy TCP server
 description:     A toy TCP server used to test some of the functionality in RIO, plus my own libraries
 
 common warnings
-    ghc-options: -Wall
+    ghc-options: -Wall -Wextra
 
 common rio
     build-depends: rio
@@ -56,16 +56,28 @@ common rio
         , TypeSynonymInstances
         , ViewPatterns
 
+library 
+    import:           warnings, rio 
+    exposed-modules: 
+        , Data.App.Command
+        , Data.App.TL.TLCommands
+    build-depends:
+        , base ^>=4.20
+        , type-level
+
+    hs-source-dirs:   src
+    default-language: GHC2021
+
+
 executable pp
     import:           warnings, rio
     main-is:          Main.hs
     other-modules:
         , App.Utils
         , App.Commands
-        , App.Types.TLCommands
-        , App.Types.Command
     build-depends:
         , base ^>=4.20.2.0
+        , pp
         , network
         , type-level
         , base-server

@@ -1,4 +1,4 @@
-module App.Types.Command where
+module Data.App.Command where
 
 import RIO
 import RIO.State
