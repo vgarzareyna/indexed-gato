@@ -12,8 +12,9 @@ import App.Types.TLDict
 import App.Types.Command
 import GHC.TypeLits
 
-newRegister :: Dict' '[] Command
-newRegister = DNIL
+
+newRegistry :: Dict' '[] Command
+newRegistry = DNIL
 
 register :: KnownSymbol s => Proxy s 
          -> (Text, Text, [Text] -> IO Text) 

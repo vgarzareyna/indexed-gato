@@ -13,28 +13,22 @@ import App.Types.TLCommands
 import App.Types.TLDict
 
 registeredCommands' 
-  = register (Proxy @"help")  ("shows this help dialog",        "help <command>", helpCmd )
-  . register (Proxy @"echo")  ("outputs back the same message", "echo [message]", echoCmd )
+  = register (Proxy @"help" ) ("shows this help dialog",        "help <command>", helpCmd )
+  . register (Proxy @"echo" ) ("outputs back the same message", "echo [message]", echoCmd )
   . register (Proxy @"close") ("closes the current connection", "close",          closeCmd)
-  $ newRegister
+  $ newRegistry
 
 registeredCommands :: Map String Command
 registeredCommands = getDict registeredCommands'
 
--- TODO: Upgrade to type-level list/dict
--- registeredCommands :: M.Map Text Command
--- registeredCommands = M.fromList $ 
---   [ ("help" , Command "help"  "shows this help dialog"        "help <command>" helpCmd )
---   , ("echo" , Command "echo"  "outputs back the same message" "echo [message]" echoCmd )
---   , ("close", Command "close" "closes the current connection" "close"          closeCmd)
---   ]
+usageError p = "Usage: " <> (usage $ getValue registeredCommands' p)
+tooManyArguments p = "Too many arguments.\n\n" <> usageError p
 
 
 -- CLOSE
 closeCmd :: [Text] -> IO Text
 closeCmd [] = exitSuccess
-closeCmd _  = pure $ "Too many arguments.\n\nUsage: " 
-            <> (usage $ getValue registeredCommands' (Proxy @"close"))
+closeCmd _  = pure $ tooManyArguments $ (Proxy @"close")
 
 -- ECHO
 echoCmd :: [Text] -> IO Text 
@@ -54,8 +48,7 @@ helpCmd [a] = let cmd = registeredCommands M.!? (T.unpack a)
                              , ""
                              , "Usage: " <> usage cmd'
                              ]
-helpCmd _   = pure $ "Too many arguments.\n\nUsage: " 
-            <> (usage $ getValue registeredCommands' (Proxy @"help"))
+helpCmd _   = pure $ tooManyArguments (Proxy @"help")
 
 
 parseCmd :: (MonadIO m, MonadFail m) => S.ByteString -> m S.ByteString
