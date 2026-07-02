@@ -8,13 +8,15 @@ import qualified RIO.Map  as M
 
 import App.Utils
 import Data.App.Command 
-import Data.App.TL.TLCommands
+import Data.App.Registry
 import Data.Kind.Dict
 
 registeredCommands' 
-  = register (Proxy @"help" ) ("shows this help dialog",        "help <command>", helpCmd )
-  . register (Proxy @"echo" ) ("outputs back the same message", "echo [message]", echoCmd )
-  . register (Proxy @"close") ("closes the current connection", "close",          closeCmd)
+  = register (Proxy @"help" )  ("shows this help dialog",        "help <command>",   helpCmd )
+  . register (Proxy @"echo" )  ("outputs back the same message", "echo [message]",   echoCmd )
+  . register (Proxy @"close")  ("closes the current connection", "close",            closeCmd)
+  . register (Proxy @"create") ("creates a new game",            "create <session>", undefined)
+  . register (Proxy @"join")   ("joins a session",               "join [session]",   undefined)
   $ newRegistry
 
 registeredCommands :: Map String Command
@@ -23,10 +25,27 @@ registeredCommands = getDict registeredCommands'
 usageError p = "Usage: " <> (usage $ getValue registeredCommands' p)
 tooManyArguments p = "Too many arguments.\n\n" <> usageError p
 
--- CLOSE
+-- TEST: 
+-- We could try the following
+-- class IsCommand cmd where 
+--   _name :: cmd -> Text
+--   _description :: cmd -> Text
+--   _usage :: cmd -> Text
+--   _runCmd :: cmd -> [Text] -> CommandMonad Text
+-- 
+-- data CloseCmd (s :: Symbol) :: Type where CloseCmd :: CloseCmd "close"
+-- instance IsCommand (CloseCmd s) where 
+--   _name        _ = T.pack $ symbolVal (Proxy @s)
+--   _description _ = "closes the current connection"
+--   _usage         = _name
+--   _runCmd _ []   = exitSuccess
+--   _runCmd _ _    = pure $ tooManyArguments (Proxy @s)
+
+-- CLOSE 
 closeCmd :: [Text] -> CommandMonad Text
 closeCmd [] = exitSuccess
-closeCmd _  = pure $ tooManyArguments $ (Proxy @"close")
+closeCmd _  = pure $ tooManyArguments (Proxy @"close")
+
 
 -- ECHO
 echoCmd :: [Text] -> CommandMonad Text 

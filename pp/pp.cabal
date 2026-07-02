@@ -60,7 +60,10 @@ library
     import:           warnings, rio 
     exposed-modules: 
         , Data.App.Command
-        , Data.App.TL.TLCommands
+        , Data.App.Registry
+        , Data.App.Gato.Types
+        , Data.App.Gato.Game
+        , Data.App.Gato.Utils
     build-depends:
         , base ^>=4.20
         , type-level

@@ -18,9 +18,12 @@ library
     import:           warnings
     exposed-modules:  
         , Data.Kind.Dict
+        , Data.Kind.Vec
+        , Data.Kind.Nat
     build-depends:    
         , base ^>= 4.20.2.0
         , containers ^>= 0.8
+        , microlens
     default-extensions:
         , DataKinds 
         , TypeOperators

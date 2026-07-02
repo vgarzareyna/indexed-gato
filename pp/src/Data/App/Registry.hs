@@ -3,7 +3,7 @@
 
 {-# OPTIONS_GHC -Wno-missing-signatures #-}
 
-module Data.App.TL.TLCommands where
+module Data.App.Registry where
 
 import RIO
 import qualified RIO.Text as T
