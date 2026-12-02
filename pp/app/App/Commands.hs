@@ -15,8 +15,8 @@ registeredCommands'
   = register (Proxy @"help" )  ("shows this help dialog",        "help <command>",   helpCmd )
   . register (Proxy @"echo" )  ("outputs back the same message", "echo [message]",   echoCmd )
   . register (Proxy @"close")  ("closes the current connection", "close",            closeCmd)
-  . register (Proxy @"create") ("creates a new game",            "create <session>", undefined)
-  . register (Proxy @"join")   ("joins a session",               "join [session]",   undefined)
+  -- . register (Proxy @"create") ("creates a new game",            "create <session>", undefined)
+  -- . register (Proxy @"join")   ("joins a session",               "join [session]",   undefined)
   $ newRegistry
 
 registeredCommands :: Map String Command
